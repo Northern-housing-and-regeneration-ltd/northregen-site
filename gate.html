@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Members only · Northern Housing &amp; Regeneration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14254A;--teal:#0F8796;--teal2:#19A7B5;--or:#F26B2D;--orInk:#C24E15;--mut:#3E4A63;--line:#DCE1E8;--alt:#F4F7FA}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--navy);background:var(--navy);display:flex;flex-direction:column}
+.top{color:#C9D3E3;font-size:13px;padding:8px max(5vw,16px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main{flex:1;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(1200px 600px at 80% -10%,rgba(25,167,181,.25),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(242,107,45,.18),transparent 60%)}
+.card{width:100%;max-width:440px;background:#fff;border-radius:14px;padding:34px 30px 28px;box-shadow:0 30px 80px rgba(0,0,0,.35);border-top:5px solid var(--or)}
+.brand{display:flex;align-items:center;gap:12px;font-family:Montserrat,sans-serif;font-weight:700;font-size:15px;line-height:1.15}
+.brand small{display:block;font-weight:600;font-size:11.5px;color:var(--teal)}
+.badge{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font:700 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--or)}
+.badge:before{content:"";width:28px;height:2px;background:var(--or)}
+h1{font:800 30px/1.1 Montserrat,sans-serif;margin:8px 0 10px;letter-spacing:-.01em}
+p{margin:0;color:var(--mut)}
+label{display:block;margin-top:22px;font-weight:600;font-size:14px}
+.row{display:flex;gap:8px;margin-top:6px}
+input{flex:1;font:16px Inter,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;color:var(--navy);min-width:0}
+input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,135,150,.18)}
+button{font:600 15px Inter,sans-serif;border:0;border-radius:8px;background:var(--or);color:#fff;padding:0 20px;cursor:pointer;min-height:48px}
+button:disabled{opacity:.6;cursor:wait}
+.remember{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mut);font-weight:500}
+.remember input{flex:none;width:16px;height:16px}
+#msg{min-height:24px;margin-top:12px;font-weight:600;font-size:14px;color:var(--orInk)}
+.foot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px}
+.foot a{color:var(--teal)}
+footer{color:#9FB2CF;font-size:12.5px;text-align:center;padding:14px 16px}
+</style>
+</head>
+<body>
+<div class="top"><span>Housing · Care · Energy · Infrastructure</span><span>100% UK-owned project companies</span></div>
+<main>
+<form class="card" id="gate" autocomplete="off">
+<div class="brand"><svg width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="26" fill="#14254A"/><path d="M34 90 V30 L86 90 V30" fill="none" stroke="#19A7B5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="90" r="8" fill="#F7F5F0"/><circle cx="86" cy="90" r="8" fill="#F7F5F0"/><circle cx="34" cy="30" r="8" fill="#F7F5F0"/><circle cx="86" cy="30" r="12" fill="#F26B2D"/></svg><span>Northern Housing &amp; Regeneration<small>with Northern Renewables</small></span></div>
+<div class="badge">Members only</div>
+<h1>Members' area</h1>
+<p>This website is restricted to members and invited guests. Please enter the members' password to continue.</p>
+<label for="pw">Password</label>
+<div class="row"><input id="pw" type="password" autocomplete="current-password" required autofocus><button id="go" type="submit">Enter</button></div>
+<label class="remember"><input type="checkbox" id="rem"> Keep me signed in on this device</label>
+<div id="msg" role="alert"></div>
+<p class="foot">Not a member? Contact <a href="mailto:chris@northregen.com">chris@northregen.com</a></p>
+</form>
+</main>
+<footer>© Northern Housing &amp; Regeneration Ltd</footer>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+(()=>{
+const P=JSON.parse(document.getElementById('payload').textContent);
+let data=null;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  data=data||fetch(P.c,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('load');return r.arrayBuffer()});
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,await data);
+  return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+function show(html){document.open();document.write(html);document.close();}
+const f=document.getElementById('gate'),msg=document.getElementById('msg'),go=document.getElementById('go');
+const get=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch{return null}};
+const saved=get('nr_pw');
+if(saved){open(saved).then(show).catch(()=>{try{sessionStorage.removeItem('nr_pw');localStorage.removeItem('nr_pw')}catch{}});}
+f.addEventListener('submit',async e=>{
+  e.preventDefault();msg.textContent='';go.disabled=true;go.textContent='Checking…';
+  const pw=document.getElementById('pw').value;
+  try{const html=await open(pw);
+    try{(document.getElementById('rem').checked?localStorage:sessionStorage).setItem('nr_pw',pw)}catch{}
+    show(html);
+  }catch(x){msg.textContent='That password is not correct. Please try again.';go.disabled=false;go.textContent='Enter';document.getElementById('pw').select();}
+});
+})();
+</script>
+</body>
+</html>
